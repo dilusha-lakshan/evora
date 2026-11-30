@@ -1,74 +1,53 @@
-import mongoose from "mongoose";
+const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
   {
-    supabaseId: {
+    supabaseId: { type: String, required: true, unique: true },
+
+    role: {
       type: String,
+      enum: ['student', 'service_provider', 'admin'],
       required: true,
-      unique: true,
-      index: true,
     },
+
+    // Student fields
+    firstName: { type: String, trim: true },
+    lastName: { type: String, trim: true },
+
+    // Service provider fields
+    businessName: { type: String, trim: true },
+    contactPerson: { type: String, trim: true },
+
     email: {
       type: String,
-      required: [true, "Email address is required"],
+      required: [true, 'Email is required'],
       unique: true,
       lowercase: true,
       trim: true,
     },
-    role: {
-      type: String,
-      enum: ["student", "service_provider", "admin"],
-      required: true,
-    },
-    authProvider: {
-      type: String,
-      enum: ["email", "google"],
-      default: "email",
-    },
-    // Student fields (/register/student)
-    firstName: {
-      type: String,
-      trim: true,
-      required: function () {
-        return this.role === "student";
-      },
-    },
-    lastName: {
-      type: String,
-      trim: true,
-      required: function () {
-        return this.role === "student";
-      },
-    },
-    // Service Provider fields (/register/service-provider)
-    businessName: {
-      type: String,
-      trim: true,
-      required: function () {
-        return this.role === "service_provider" && this.authProvider === "email";
-      },
-    },
-    contactPerson: {
-      type: String,
-      trim: true,
-      required: function () {
-        return this.role === "service_provider" && this.authProvider === "email";
-      },
-    },
-    agreedToTerms: {
-      type: Boolean,
-      required: true,
-      default: false,
-    },
-    isProfileComplete: {
-      type: Boolean,
-      default: true,
-    },
+    phone: { type: String, trim: true },
+    avatar: String,
+
+    acceptedTerms: { type: Boolean, default: false },
+    isActive: { type: Boolean, default: true },
+    lastLoginAt: Date,
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-const User = mongoose.model("User", userSchema);
-export default User;
+userSchema.methods.toSafeObject = function () {
+  return {
+    id: this._id,
+    role: this.role,
+    firstName: this.firstName,
+    lastName: this.lastName,
+    businessName: this.businessName,
+    contactPerson: this.contactPerson,
+    email: this.email,
+    phone: this.phone,
+    avatar: this.avatar,
+    createdAt: this.createdAt,
+  };
+};
+
+module.exports = mongoose.model('User', userSchema);

@@ -1,55 +1,35 @@
-import { supabaseAdmin } from "../config/supabase.js";
-import User from "../models/User.js";
+const User = require('../models/User');
+const AppError = require('../utils/AppError');
+const catchAsync = require('../utils/catchAsync');
+const { supabaseAdmin } = require('../config/supabase');
 
-export const protect = async (req, res, next) => {
-  try {
-    const authHeader = req.headers.authorization;
+// Must be logged in
+exports.protect = catchAsync(async (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) throw new AppError('Not authenticated', 401);
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message: "Not authorized. No access token provided.",
-      });
-    }
+  // Ask Supabase: who owns this token?
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data.user) throw new AppError('Invalid or expired token', 401);
 
-    const token = authHeader.split(" ")[1];
-
-    // Verify JWT directly with Supabase Auth
-    const { data, error } = await supabaseAdmin.auth.getUser(token);
-
-    if (error || !data?.user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired session token.",
-      });
-    }
-
-    // Load corresponding MongoDB profile
-    const userProfile = await User.findOne({ supabaseId: data.user.id });
-
-    if (!userProfile) {
-      return res.status(404).json({
-        success: false,
-        message: "User profile not found in database.",
-      });
-    }
-
-    req.supabaseUser = data.user;
-    req.user = userProfile;
-    next();
-  } catch (err) {
-    next(err);
+  // Load the profile from MongoDB
+  const user = await User.findOne({ supabaseId: data.user.id });
+  if (!user || !user.isActive) {
+    throw new AppError('User not found or deactivated', 401);
   }
-};
 
-export const authorizeRoles = (...allowedRoles) => {
-  return (req, res, next) => {
-    if (!req.user || !allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: `Access denied. Required role: ${allowedRoles.join(" or ")}.`,
-      });
+  req.user = user;
+  next();
+});
+
+// Role check: authorize('admin'), authorize('student', 'admin') ...
+exports.authorize =
+  (...roles) =>
+  (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return next(
+        new AppError('You do not have permission to perform this action', 403)
+      );
     }
     next();
   };
-};

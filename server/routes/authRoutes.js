@@ -1,21 +1,17 @@
-import express from "express";
-import {
-  registerStudent,
-  registerServiceProvider,
-  loginUser,
-  syncOAuthUser,
-  forgotPassword,
-  getCurrentUser,
-} from "../controllers/authController.js";
-import { protect } from "../middleware/authMiddleware.js";
+const router = require('express').Router();
+const auth = require('../controllers/authController');
+const { protect } = require('../middleware/authMiddleware');
+const validate = require('../middleware/validate');
+const v = require('../utils/validators');
 
-const router = express.Router();
+router.post('/register/student', v.studentRegisterRules, validate, auth.registerStudent);
+router.post('/register/service-provider', v.providerRegisterRules, validate, auth.registerServiceProvider);
+router.post('/login', v.loginRules, validate, auth.login);
+router.post('/google-profile', v.googleProfileRules, validate, auth.googleProfile);
+router.post('/refresh', v.refreshRules, validate, auth.refresh);
+router.post('/forgot-password', v.forgotPasswordRules, validate, auth.forgotPassword);
 
-router.post("/register/student", registerStudent);
-router.post("/register/service-provider", registerServiceProvider);
-router.post("/login", loginUser);
-router.post("/oauth/sync", syncOAuthUser);
-router.post("/forgot-password", forgotPassword);
-router.get("/me", protect, getCurrentUser);
+router.get('/me', protect, auth.getMe);
+router.post('/logout', auth.logout);
 
-export default router;
+module.exports = router;
