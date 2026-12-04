@@ -24,6 +24,18 @@ app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
 
+
+// NEW (A4): strict limit on login (only failed attempts are counted)
+app.use(
+  '/api/auth/login',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 3,
+    skipSuccessfulRequests: true,
+    message: { success: false, message: 'Too many login attempts. Try again in 15 minutes.' },
+  })
+);
+
 // Brute-force protection on auth endpoints
 app.use(
   '/api/auth',

@@ -16,6 +16,10 @@ exports.errorHandler = (err, req, res, next) => {
     statusCode = 400;
     message = Object.values(err.errors).map((e) => e.message).join(', ');
   }
+    if (err.name === 'CastError') {
+    statusCode = 400;
+    message = 'Invalid ID';
+  }
 
   if (statusCode === 500) console.error(err);
 

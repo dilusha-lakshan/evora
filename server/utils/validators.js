@@ -53,3 +53,9 @@ exports.googleProfileRules = [
 exports.refreshRules = [
   body('refreshToken').notEmpty().withMessage('Refresh token is required'),
 ];
+
+exports.resetPasswordRules = [
+  body('accessToken').notEmpty().withMessage('Reset token is required'),
+  passwordRule,
+  confirmPasswordRule,
+];

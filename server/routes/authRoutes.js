@@ -10,6 +10,9 @@ router.post('/login', v.loginRules, validate, auth.login);
 router.post('/google-profile', v.googleProfileRules, validate, auth.googleProfile);
 router.post('/refresh', v.refreshRules, validate, auth.refresh);
 router.post('/forgot-password', v.forgotPasswordRules, validate, auth.forgotPassword);
+router.post('/resend-verification', v.forgotPasswordRules, validate, auth.resendVerification);
+router.post('/reset-password', v.resetPasswordRules, validate, auth.resetPassword)
+
 
 router.get('/me', protect, auth.getMe);
 router.post('/logout', auth.logout);

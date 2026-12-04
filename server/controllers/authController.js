@@ -182,6 +182,42 @@ exports.forgotPassword = catchAsync(async (req, res) => {
   });
 });
 
+// POST /api/auth/resend-verification   body: { email }
+exports.resendVerification = catchAsync(async (req, res) => {
+  await createAuthClient().auth.resend({
+    type: 'signup',
+    email: req.body.email,
+    options: { emailRedirectTo: `${process.env.CLIENT_URL}/login` },
+  });
+
+  // Same response either way (don't reveal which emails exist)
+  res.json({
+    success: true,
+    message: 'If the account is unverified, a new verification email has been sent',
+  });
+});
+
+// POST /api/auth/reset-password   body: { accessToken, password, confirmPassword }
+// accessToken comes from the reset-email link (URL hash: #access_token=...&type=recovery)
+exports.resetPassword = catchAsync(async (req, res) => {
+  const { accessToken, password } = req.body;
+
+  // Who owns this reset token?
+  const { data, error } = await supabaseAdmin.auth.getUser(accessToken);
+  if (error || !data.user) {
+    throw new AppError('Reset link is invalid or expired', 400);
+  }
+
+  // Set the new password
+  const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+    data.user.id,
+    { password }
+  );
+  if (updateError) throw new AppError(updateError.message, 400);
+
+  res.json({ success: true, message: 'Password updated. Please sign in.' });
+});
+
 // GET /api/auth/me
 exports.getMe = (req, res) => {
   res.json({ success: true, user: req.user.toSafeObject() });
