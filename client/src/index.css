@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-background: #09090B;
+  --color-surface: #121214;
+  --color-elevated: #1C1C20;
+  --color-primary: #A58cf4;
+  --color-primary-hover: #433075;
+  --color-main-text: #FAFAFA;
+  --color-secondary-text: #A1A1AA;
+  --color-border: #303036;
+
+  /* Light theme */
+  --color-light-background: #FFFFFF;
+  --color-light-surface: #F5F5F5;
+  --color-light-text: #09090B;
+  --color-light-secondary: #71717A;
+  --color-light-border: #E4E4E7;
+
+  --font-sans: "Poppins", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-main-text);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+@layer base {
+  input::placeholder,
+  textarea::placeholder {
+    opacity: 0.4;
+  }
+}
+
+.home-scroll {
+  scrollbar-width: none;
+  scroll-behavior: auto;
+}
+
+.home-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.home-hero-track {
+  height: calc(300dvh - 128px);
+}
+
+.home-hero {
+  position: sticky;
+  top: 4rem;
+  height: calc(100dvh - 4rem);
+  overflow: hidden;
+}
