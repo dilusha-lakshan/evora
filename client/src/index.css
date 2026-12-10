@@ -1,5 +1,4 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -12,7 +11,14 @@
   --color-secondary-text: #A1A1AA;
   --color-border: #303036;
 
-  --font-mono: "Space Mono", monospace;
+  /* Light theme */
+  --color-light-background: #FFFFFF;
+  --color-light-surface: #F5F5F5;
+  --color-light-text: #09090B;
+  --color-light-secondary: #71717A;
+  --color-light-border: #E4E4E7;
+
+  --font-sans: "Poppins", sans-serif;
 }
 
 * {
@@ -25,7 +31,7 @@ body {
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-main-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 
 button,
@@ -40,4 +46,24 @@ select {
   textarea::placeholder {
     opacity: 0.4;
   }
+}
+
+.home-scroll {
+  scrollbar-width: none;
+  scroll-behavior: auto;
+}
+
+.home-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.home-hero-track {
+  height: calc(300dvh - 128px);
+}
+
+.home-hero {
+  position: sticky;
+  top: 4rem;
+  height: calc(100dvh - 4rem);
+  overflow: hidden;
 }
