@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Users, Ticket } from 'lucide-react'
 import Navbar from '../components/layout/Navbar'
 import Button from '../components/common/Button'
+import LatestEventsCarousel from '../features/events/components/LatestEventsCarousel'
+import dummyEvents from '../features/events/data/dummyEvents'
+import { ArrowRight } from 'lucide-react'
 
 const BALL_SIZE = 380
 const NAVBAR_HEIGHT = 64
@@ -177,53 +179,33 @@ function Home() {
         </section>
       </div>
 
-      {/* NEXT CONTENT SECTION */}
-      <section className="flex min-h-dvh items-center justify-center bg-background px-6 py-24 text-white">
-        <div className="mx-auto max-w-5xl text-center">
-          <span className="text-xs font-bold tracking-[0.3em] text-primary">
-            THE EVORA EXPERIENCE
-          </span>
-
-          <h2 className="mt-7 text-4xl font-bold leading-tight sm:text-6xl">
-            MORE THAN EVENTS.
-            <br />
-            <span className="text-primary">
-              IT'S AN EXPERIENCE.
-            </span>
+      
+      <section className="flex flex-col items-center bg-background pt-20 text-white">
+        <div className="mx-auto max-w-5xl px-6 text-center">
+          <h2 className="text-4xl font-bold leading-tight sm:text-6xl">
+            Latest <span className="text-primary">campus</span> highlights.
           </h2>
 
-          <p className="mx-auto mt-7 max-w-2xl text-sm leading-8 text-white/60 sm:text-base">
-            One platform to discover opportunities, organize
-            experiences, and bring your university community
-            together.
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-white/60 sm:text-base">
+            Your entire campus life, in one feed.
           </p>
+        </div>
 
-          <div className="mt-16 grid grid-cols-1 gap-5 text-left sm:grid-cols-3">
-            <FeatureCard
-              icon={<CalendarDays size={24} />}
-              title="Discover Events"
-              description="Find events, workshops, competitions and experiences happening around your university."
-            />
+        <LatestEventsCarousel events={dummyEvents} initialIndex={0} />
 
-            <FeatureCard
-              icon={<Ticket size={24} />}
-              title="Get Your Tickets"
-              description="Register for events and keep your event tickets accessible in one place."
-            />
-
-            <FeatureCard
-              icon={<Users size={24} />}
-              title="Build Connections"
-              description="Bring students, organizers and service providers together."
-            />
-          </div>
-
-          <Link
-            to="/register"
-            className="mt-14 inline-flex items-center gap-3 border border-primary bg-primary px-7 py-4 text-sm font-bold text-white no-underline transition-colors hover:bg-primary-hover"
-          >
-            GET STARTED
-            <ArrowRight size={18} />
+        <div className="py-16 text-center">
+          <Link to="/register" className="no-underline">
+            <Button
+              tabIndex={-1}
+              glow
+              className="gap-3 px-7 py-4 font-bold tracking-wider"
+            >
+              GET STARTED
+              <ArrowRight
+                size={18}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </Button>
           </Link>
         </div>
       </section>
@@ -247,17 +229,4 @@ function Home() {
     </div>
   )
 }
-
-function FeatureCard({ icon, title, description }) {
-  return (
-    <div className="border border-white/10 bg-surface p-7 transition-colors duration-300 hover:border-primary/50">
-      <div className="mb-6 text-primary">{icon}</div>
-
-      <h3 className="text-lg font-bold text-white">{title}</h3>
-
-      <p className="mt-4 text-sm leading-7 text-white/50">{description}</p>
-    </div>
-  )
-}
-
 export default Home
